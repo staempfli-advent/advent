@@ -75,7 +75,7 @@
         <input type="text" id="calTitle" maxlength="60" placeholder="Unser Advent 2026">
       </label>
       <label>Adresse der Kalender-Seite
-        <input type="url" id="baseUrl" placeholder="https://dicostaempfli.github.io/advent/">
+        <input type="url" id="baseUrl" placeholder="https://staempfli-advent.github.io/advent/">
       </label>
       <div style="font-size:15px;color:var(--muted)">Kalender-Link für die Familie</div>
       <code id="link">wird erstellt…</code>
@@ -120,7 +120,7 @@
       <button class="primary" id="prepare">Dateien vorbereiten</button>
       <p class="msg" id="buildMsg" aria-live="polite"></p>
       <div id="out" style="display:none">
-        <button class="primary" id="shareAll" style="margin-top:6px">Alle Dateien sichern</button>
+        <button class="primary" id="shareAll" style="margin-top:6px">Alle Dateien als ZIP sichern</button>
         <p class="note">Oder jede Datei einzeln antippen:</p>
         <div class="files" id="fileList"></div>
       </div>
@@ -343,7 +343,7 @@
 (function(){
   'use strict';
   var $ = function(id){ return document.getElementById(id); };
-  var CONFIG = /*CONFIG*/{"id":"familie","db":"advent-werkstatt","label":"Familie","defaultUrl":"https://dicostaempfli.github.io/advent/","people":[{"id":"mat","name":"Mat"},{"id":"mal","name":"Mal"},{"id":"lin","name":"Lin"},{"id":"dr","name":"D&R"}],"shared24":true,"showBy":true,"themeCss":""}/*END*/;
+  var CONFIG = /*CONFIG*/{"id":"familie","db":"advent-werkstatt","label":"Familie","defaultUrl":"https://staempfli-advent.github.io/advent/","people":[{"id":"mat","name":"Mat"},{"id":"mal","name":"Mal"},{"id":"lin","name":"Lin"},{"id":"dr","name":"D&R"}],"shared24":true,"showBy":true,"themeCss":""}/*END*/;
   var DEFAULT_URL = CONFIG.defaultUrl;
   var MAX_VIDEO = 24 * 1024 * 1024, MAX_ITEMS = 6;
 
@@ -456,6 +456,39 @@
     a.innerHTML = '<span></span><span></span>'; a.firstChild.textContent = file.name; a.lastChild.textContent = mb(file.size);
     if (onTap) a.onclick = onTap;
     return a;
+  }
+  /* ---------- ZIP (ohne Komprimierung): eine einzige Datei statt vieler ---------- */
+  var CRC_T = (function(){ var t = new Uint32Array(256); for (var n=0;n<256;n++){ var c = n; for (var k=0;k<8;k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u){ var c = 0xFFFFFFFF; for (var i=0;i<u.length;i++) c = CRC_T[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function pad(n){ return ('0' + n).slice(-2); }
+  function makeZip(files){
+    var d = new Date(), dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    var dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    var parts = [], central = [], offset = 0, chain = Promise.resolve();
+    files.forEach(function(f){
+      chain = chain.then(function(){ return readBuf(f); }).then(function(ab){
+        var data = new Uint8Array(ab), name = new TextEncoder().encode(f.name), crc = crc32(data);
+        var h = new Uint8Array(30 + name.length), v = new DataView(h.buffer);
+        v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true);
+        v.setUint16(10, dosTime, true); v.setUint16(12, dosDate, true); v.setUint32(14, crc, true);
+        v.setUint32(18, data.length, true); v.setUint32(22, data.length, true); v.setUint16(26, name.length, true); v.setUint16(28, 0, true);
+        h.set(name, 30);
+        var c = new Uint8Array(46 + name.length), w = new DataView(c.buffer);
+        w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true); w.setUint16(8, 0x0800, true); w.setUint16(10, 0, true);
+        w.setUint16(12, dosTime, true); w.setUint16(14, dosDate, true); w.setUint32(16, crc, true);
+        w.setUint32(20, data.length, true); w.setUint32(24, data.length, true); w.setUint16(28, name.length, true);
+        w.setUint32(42, offset, true); c.set(name, 46);
+        parts.push(h, data); central.push(c); offset += h.length + data.length;
+      });
+    });
+    return chain.then(function(){
+      var cdSize = central.reduce(function(s, c){ return s + c.length; }, 0);
+      var e = new Uint8Array(22), x = new DataView(e.buffer);
+      x.setUint32(0, 0x06054b50, true); x.setUint16(8, files.length, true); x.setUint16(10, files.length, true);
+      x.setUint32(12, cdSize, true); x.setUint32(16, offset, true);
+      var name = 'advent-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.zip';
+      return new File(parts.concat(central, [e]), name, { type: 'application/zip' });
+    });
   }
   function shareOrDownload(files, done){
     if (navigator.canShare && navigator.share && navigator.canShare({ files: files })){
@@ -879,9 +912,15 @@
   $('prepare').onclick = function(){ prepare(false); };
   $('prepareAll').onclick = function(){ prepare(true); };
   $('shareAll').onclick = function(){
-    shareOrDownload(prepared.map(function(p){ return p.file; }), function(ok){
-      if (ok){ markDone(prepared); $('buildMsg').textContent = 'Gesichert. Jetzt alle Dateien ins GitHub-Repo hochladen.'; }
-    });
+    var list = prepared.slice(), m = $('buildMsg');
+    if (!list.length) return;
+    m.textContent = 'ZIP-Datei wird erstellt …';
+    makeZip(list.map(function(p){ return p.file; })).then(function(zip){
+      m.textContent = 'ZIP-Datei bereit (' + mb(zip.size) + ').';
+      shareOrDownload([zip], function(ok){
+        if (ok){ markDone(list); m.textContent = 'Gesichert: ' + zip.name + '. Am Mac doppelklicken, dann alle Dateien aus dem Ordner (nicht den Ordner selbst) ins GitHub-Repo ziehen.'; }
+      });
+    }).catch(function(){ m.innerHTML = err('Die ZIP-Datei konnte nicht erstellt werden. Tippe die Dateien unten einzeln an.'); });
   };
 
   /* ---------- Einstellungen (D&R) ---------- */
