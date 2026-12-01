@@ -166,14 +166,14 @@
     var c = DOORS[d] || {}, all = [], html = '', n = 0;
     function mediaHtml(list){ var h = ''; validMedia(list).forEach(function(m){ all.push(m); h += '<div class="m" id="m' + (n++) + '"><div class="loading">Wird geladen …</div></div>'; }); return h; }
     if (c.parts && c.parts.length){
-      html += '<p class="date">' + d + '. Dezember · von uns allen</p><p class="title">' + esc(c.title || 'Für uns alle') + '</p>';
+      html += '<p class="date">' + d + '. Dezember</p><p class="title">' + esc(c.title || 'Für uns alle') + '</p>';
       c.parts.forEach(function(p){
         html += '<div class="part"><p class="who">' + esc(p.name || '') + '</p>' + mediaHtml(p.media) + (p.text ? '<p class="text">' + esc(p.text) + '</p>' : '') + '</div>';
       });
     } else {
       var mh = mediaHtml(c.media);
       if (!all.length) mh = '<div class="m"><div class="ph">' + photoSvg + '<span>' + ((c.title || c.text) ? 'Heute ohne Foto' : 'Dieses Türchen wird noch gefüllt') + '</span></div></div>';
-      html += mh + '<p class="date">' + d + '. Dezember' + (c.by ? ' · von ' + esc(c.by) : '') + '</p>' +
+      html += mh + '<p class="date">' + d + '. Dezember</p>' +
         '<p class="title">' + esc(c.title || ('Türchen ' + d)) + '</p>' +
         (c.text ? '<p class="text">' + esc(c.text) + '</p>' : '');
     }
