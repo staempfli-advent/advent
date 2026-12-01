@@ -348,7 +348,7 @@
     if (c.parts && c.parts.length){
       html += '<div class="num">' + d + '</div><p class="date">' + d + '. Dezember</p><p class="title">' + esc(c.title || 'Für uns alle') + '</p>';
       c.parts.forEach(function(p){
-        html += '<div class="part"><p class="who">' + esc(p.name || '') + '</p>' + mediaHtml(p.media) + (p.text ? '<p class="text">' + esc(p.text) + '</p>' : '') + '</div>';
+        html += '<div class="part">' + mediaHtml(p.media) + (p.text ? '<p class="text">' + esc(p.text) + '</p>' : '') + '</div>';
       });
     } else {
       var mh = mediaHtml(c.media);
