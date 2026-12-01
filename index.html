@@ -27,30 +27,35 @@
   .door:active{transform:scale(.94)}
   .door.open{background:var(--sand);color:var(--ink);border-color:var(--sand)}
   .door.locked{opacity:.5}
-  .door.today{background:var(--gold);color:var(--ink);border:none;animation:glow 2.2s ease-in-out infinite}
-  @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(226,184,102,0)}50%{box-shadow:0 0 0 7px rgba(226,184,102,.28)}}
+  .door.today{background:var(--gold);color:var(--ink);border:none;z-index:1;box-shadow:0 0 22px 6px rgba(226,184,102,.35),0 0 60px 18px rgba(226,184,102,.12);animation:glow 4s ease-in-out infinite}
+  @keyframes glow{0%,100%{box-shadow:0 0 18px 4px rgba(226,184,102,.30),0 0 50px 14px rgba(226,184,102,.10)}50%{box-shadow:0 0 26px 8px rgba(226,184,102,.42),0 0 70px 22px rgba(226,184,102,.16)}}
+  @media (prefers-reduced-motion:reduce){.door.today{animation:none}}
   .lock{position:absolute;top:7px;right:8px;width:14px;height:14px;opacity:.8}
   .shake{animation:sh .35s}
   @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
   .toast{min-height:28px;text-align:center;font-size:17px;color:var(--cream);margin:18px 0 0}
   footer{text-align:center;color:#6f8096;font-size:14px;margin-top:26px}
   .msgbox{text-align:center;font-size:18px;line-height:1.6;color:var(--sand);margin:40px 8px}
-  .overlay{position:fixed;inset:0;background:rgba(8,12,18,.78);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .overlay{position:fixed;inset:0;background:rgba(6,10,16,.55);display:none;align-items:center;justify-content:center;z-index:10;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
   .overlay.show{display:flex}
-  .sheet{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:var(--cream);color:var(--ink);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);animation:up .3s ease-out}
-  @media (min-width:600px){.overlay{align-items:center}.sheet{border-radius:22px}}
-  @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-  .m{margin-bottom:12px}
-  .m img,.m video{width:100%;border-radius:14px;display:block;background:#1c2a3b}
-  .ph{aspect-ratio:4/3;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--cream);font-size:16px;background:#8fa9a3}
+  .sheet{position:relative;width:100%;max-width:480px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#1f3048 0%,#172437 100%);color:var(--cream);border:1px solid rgba(226,184,102,.22);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.5);padding:26px 22px 24px;text-align:center;animation:up .35s ease-out}
+  @keyframes up{from{transform:translateY(30px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+  .sdeco{position:absolute;left:0;right:0;top:0;height:260px;pointer-events:none;overflow:hidden}
+  .sheet>*:not(.sdeco){position:relative}
+  .num{width:86px;height:86px;margin:8px auto 14px;border-radius:18px;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif;font-size:42px;box-shadow:0 0 22px 6px rgba(226,184,102,.35),0 0 60px 18px rgba(226,184,102,.12)}
+  .m{margin:16px 0 4px}
+  .m img,.m video{width:100%;border-radius:16px;display:block;background:#121c28;border:1px solid rgba(226,184,102,.55)}
+  .ph{aspect-ratio:4/3;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:16px;background:#121c28;border:1px solid rgba(226,184,102,.35)}
   .ph svg{width:34px;height:34px}
-  .loading{aspect-ratio:4/3;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#e2d6bd;color:var(--brown);font-size:16px}
-  .date{font-size:15px;color:#8a7c64;margin:4px 0 2px}
-  .title{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:26px;margin:0 0 8px}
-  .text{font-size:18px;line-height:1.6;color:var(--brown);margin:0;white-space:pre-line}
-  .close{display:block;width:100%;margin-top:20px;padding:16px;border:none;border-radius:14px;background:var(--ink);color:var(--cream);font-size:18px;font-family:inherit;cursor:pointer}
-  .part{border-top:1px solid #d9ccb2;padding-top:14px;margin-top:14px}
-  .who{font-size:15px;color:#8a7c64;margin:0 0 8px;font-weight:500}
+  .loading{aspect-ratio:4/3;border-radius:16px;display:flex;align-items:center;justify-content:center;background:#121c28;border:1px solid rgba(226,184,102,.35);color:var(--muted);font-size:16px}
+  .date{font-size:16px;color:var(--muted);margin:0 0 6px}
+  .title{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:28px;line-height:1.2;color:var(--gold);margin:0 0 4px}
+  .text{font-size:18px;line-height:1.6;color:var(--cream);margin:14px 4px 0;white-space:pre-line}
+  .close{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding:13px 30px;border:1px solid rgba(226,184,102,.6);border-radius:999px;background:transparent;color:var(--gold);font-size:18px;font-family:inherit;cursor:pointer}
+  .close svg{width:12px;height:12px}
+  .close:active{background:rgba(226,184,102,.12)}
+  .part{border-top:1px solid rgba(226,184,102,.22);padding-top:16px;margin-top:20px}
+  .who{font-size:15px;color:var(--gold);margin:0;letter-spacing:.06em;text-transform:uppercase}
   header{position:relative}
   .deco{position:absolute;inset:0;pointer-events:none;z-index:0}
   header>*:not(.deco){position:relative;z-index:1}
@@ -162,23 +167,32 @@
   var OKMIME = {'image/jpeg':1,'video/mp4':1,'video/quicktime':1,'video/webm':1};
   function safeMime(m){ return OKMIME[m.mime] && (m.mime.indexOf(m.type === 'video' ? 'video/' : 'image/') === 0) ? m.mime : (m.type === 'video' ? 'video/mp4' : 'image/jpeg'); }
   function validMedia(list){ return (list || []).filter(function(m){ return m && /^[0-9a-f]{32}$/.test(m.id); }); }
+  var miniStar = '<svg viewBox="-11 -11 22 22" aria-hidden="true"><path d="M0-10 2.9-3.1 10.5-3.1 4.4 1.4 6.5 8.9 0 4.5-6.5 8.9-4.4 1.4-10.5-3.1-2.9-3.1Z" fill="currentColor"/></svg>';
+  var SDECO = (function(){
+    var S='<path d="M0-10 2.9-3.1 10.5-3.1 4.4 1.4 6.5 8.9 0 4.5-6.5 8.9-4.4 1.4-10.5-3.1-2.9-3.1Z" fill="#e2b866"/>';
+    var F='<g stroke="#f3ead8" stroke-width="1.3" stroke-linecap="round" fill="none"><path d="M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M-2.5-7.5 0-5 2.5-7.5M-2.5 7.5 0 5 2.5 7.5"/></g>';
+    var it=[['s',50,8,13,.95],['f',33,20,12,.5],['s',66,48,7,.7],['f',10,30,15,.45],['s',90,26,10,.75],['f',80,104,12,.4],['s',18,112,8,.65],['f',93,150,9,.35],['s',6,168,6,.55],['f',24,60,8,.35],['s',76,10,6,.5]];
+    var h='<div class="sdeco" aria-hidden="true">';
+    it.forEach(function(x,i){ h+='<svg class="dk tw" viewBox="-11 -11 22 22" style="left:'+x[1]+'%;top:'+x[2]+'px;width:'+x[3]+'px;height:'+x[3]+'px;opacity:'+x[4]+';--o:'+x[4]+';animation-delay:'+(i*.6)+'s;animation-duration:'+(3+i%3)+'s">'+(x[0]==='s'?S:F)+'</svg>'; });
+    return h+'</div>';
+  })();
   function openDoor(d){
     var c = DOORS[d] || {}, all = [], html = '', n = 0;
     function mediaHtml(list){ var h = ''; validMedia(list).forEach(function(m){ all.push(m); h += '<div class="m" id="m' + (n++) + '"><div class="loading">Wird geladen …</div></div>'; }); return h; }
     if (c.parts && c.parts.length){
-      html += '<p class="date">' + d + '. Dezember</p><p class="title">' + esc(c.title || 'Für uns alle') + '</p>';
+      html += '<div class="num">' + d + '</div><p class="date">' + d + '. Dezember</p><p class="title">' + esc(c.title || 'Für uns alle') + '</p>';
       c.parts.forEach(function(p){
         html += '<div class="part"><p class="who">' + esc(p.name || '') + '</p>' + mediaHtml(p.media) + (p.text ? '<p class="text">' + esc(p.text) + '</p>' : '') + '</div>';
       });
     } else {
       var mh = mediaHtml(c.media);
       if (!all.length) mh = '<div class="m"><div class="ph">' + photoSvg + '<span>' + ((c.title || c.text) ? 'Heute ohne Foto' : 'Dieses Türchen wird noch gefüllt') + '</span></div></div>';
-      html += mh + '<p class="date">' + d + '. Dezember</p>' +
-        '<p class="title">' + esc(c.title || ('Türchen ' + d)) + '</p>' +
+      html += '<div class="num">' + d + '</div><p class="date">' + d + '. Dezember</p>' +
+        '<p class="title">' + esc(c.title || ('Türchen ' + d)) + '</p>' + mh +
         (c.text ? '<p class="text">' + esc(c.text) + '</p>' : '');
     }
-    html += '<button class="close" id="closeBtn">Schliessen</button>';
-    sheet.innerHTML = html; sheet.scrollTop = 0;
+    html += '<button class="close" id="closeBtn">' + miniStar + 'Schliessen' + miniStar + '</button>';
+    sheet.innerHTML = SDECO + html; sheet.scrollTop = 0;
     overlay.classList.add('show');
     $('closeBtn').onclick = closeDoor;
     all.forEach(function(m, i){
